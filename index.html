@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>قطة الصندوق</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f0f2f0;
+    --surface: #fafbfa;
+    --card: #ffffff;
+    --border: #e2e6e2;
+    --border2: #d0d6d0;
+    --accent: #4a6e52;
+    --accent-light: #e6ede8;
+    --green: #3a7a50;
+    --green-bg: #eaf4ee;
+    --green-border: #aed4be;
+    --text: #3a4238;
+    --subtext: #7a8878;
+    --muted: #a8b4a4;
+    --radius: 14px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  body {
+    font-family:'Tajawal',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    padding-bottom:130px;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ── Header ── */
+  .header {
+    background:var(--surface);
+    padding:8px 16px 0;
+    padding-top:calc(14px + env(safe-area-inset-top));
+    border-bottom:1px solid var(--border);
+    position:sticky;
+    top:0;
+    z-index:100;
+  }
+  .header-top { position:relative; }
+
+  .header-top {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding-bottom:14px;
+  }
+
+  .header-title {
+    font-size:20px;
+    font-weight:800;
+    color:var(--accent);
+    letter-spacing:-0.5px;
+  }
+
+  .header-actions {
+    display:flex;
+    gap:6px;
+  }
+
+  .icon-btn {
+    background:var(--accent-light);
+    border:1px solid #b8ccba;
+    color:var(--accent);
+    font-family:'Tajawal',sans-serif;
+    font-size:14px;
+    font-weight:700;
+    padding:9px 16px;
+    border-radius:9px;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:all 0.15s ease;
+  }
+  .icon-btn:active { opacity:0.7; transform:scale(0.96); }
+  .icon-btn.plain {
+    background:var(--surface);
+    border-color:var(--border2);
+    color:var(--subtext);
+    font-size:18px;
+    padding:9px 13px;
+  }
+
+  /* Backup menu */
+  .backup-menu {
+    position:absolute;
+    top:100%;
+    left:16px;
+    background:var(--surface);
+    border:1px solid var(--border2);
+    border-radius:12px;
+    box-shadow:0 8px 24px rgba(60,80,60,0.15);
+    overflow:hidden;
+    z-index:300;
+    display:none;
+    min-width:180px;
+  }
+  .backup-menu.open { display:block; }
+  .backup-menu button {
+    display:block;
+    width:100%;
+    text-align:right;
+    padding:14px 18px;
+    border:none;
+    background:transparent;
+    font-family:'Tajawal',sans-serif;
+    font-size:14px;
+    font-weight:700;
+    color:var(--text);
+    cursor:pointer;
+    transition:background 0.15s ease;
+  }
+  .backup-menu button:active { background:var(--accent-light); }
+  .backup-menu button + button { border-top:1px solid var(--border); }
+
+  /* ── Top Tabs ── */
+  .top-tabs {
+    display:flex;
+    gap:8px;
+    padding-bottom:12px;
+  }
+
+  .top-tab {
+    flex:1;
+    padding:10px 0;
+    border-radius:11px;
+    font-size:15px;
+    font-weight:700;
+    font-family:'Tajawal',sans-serif;
+    border:1.5px solid transparent;
+    background:transparent;
+    color:var(--subtext);
+    cursor:pointer;
+    transition:all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .top-tab.active {
+    background:var(--accent-light);
+    color:var(--accent);
+    border-color:var(--border2);
+    box-shadow:0 2px 8px rgba(74,110,82,0.12);
+    font-weight:800;
+  }
+
+  /* ── Section Labels ── */
+  .section-label {
+    padding:18px 18px 8px;
+    font-size:11px;
+    font-weight:700;
+    color:var(--muted);
+    letter-spacing:1.8px;
+    text-transform:uppercase;
+  }
+
+  /* ── People Grid ── */
+  .people-grid {
+    padding:0 16px 10px;
+    display:flex;
+    flex-direction:column;
+    gap:11px;
+  }
+
+  .person-card {
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:15px 18px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    border:1px solid var(--border);
+    cursor:pointer;
+    transition:transform 0.18s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.18s ease;
+    position:relative;
+    overflow:hidden;
+    user-select:none;
+    box-shadow:0 2px 8px rgba(60,80,60,0.07), 0 1px 2px rgba(60,80,60,0.04);
+  }
+  .person-card:active { transform:scale(0.965); box-shadow:0 1px 3px rgba(60,80,60,0.06); }
+  .person-card.paid {
+    border-color:var(--green-border);
+    background:var(--green-bg);
+    box-shadow:0 2px 10px rgba(58,122,80,0.1), 0 1px 2px rgba(58,122,80,0.06);
+  }
+
+  .person-pill {
+    border-radius:9px;
+    padding:7px 0;
+    font-size:14px;
+    font-weight:700;
+    font-family:'Tajawal',sans-serif;
+    width:118px;
+    text-align:center;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .person-info { flex:1; min-width:0; }
+  .person-note { font-size:11px; font-weight:500; color:var(--subtext); }
+
+  .status-badge {
+    display:flex; align-items:center; justify-content:center;
+    width:30px; height:30px; border-radius:50%;
+    font-size:14px; font-weight:700; flex-shrink:0;
+  }
+  .status-badge.paid-icon {
+    background:var(--green-bg); color:var(--green);
+    border:1.5px solid var(--green-border);
+  }
+  .status-badge.unpaid-icon {
+    background:#f5f5f0; color:var(--muted);
+    border:1.5px dashed var(--border2); font-size:12px;
+  }
+
+  @keyframes ripple {
+    0%{transform:scale(0);opacity:0.4;}
+    100%{transform:scale(4);opacity:0;}
+  }
+  .ripple-effect {
+    position:absolute; border-radius:50%;
+    background:rgba(0,0,0,0.06); width:50px; height:50px;
+    pointer-events:none; animation:ripple 0.45s ease-out forwards;
+  }
+
+  /* ── Dashboard ── */
+  .dashboard { display:none; padding:14px; }
+  .dashboard.visible { display:block; }
+  .dash-title {
+    font-size:11px; font-weight:700; color:var(--muted);
+    letter-spacing:1.5px; text-transform:uppercase; margin-bottom:10px;
+  }
+  .dash-cards { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px; }
+  .dash-stat {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:20px 12px; text-align:center;
+    box-shadow:0 2px 8px rgba(60,80,60,0.07), 0 1px 2px rgba(60,80,60,0.04);
+  }
+  .dash-stat-num { font-size:32px; font-weight:800; color:var(--accent); line-height:1; letter-spacing:-1px; }
+  .dash-stat-lbl { font-size:11px; font-weight:500; color:var(--subtext); margin-top:6px; }
+  .dash-row {
+    display:flex; align-items:center; gap:10px;
+    padding:13px 16px; background:var(--card);
+    border-radius:12px; border:1px solid var(--border); margin-bottom:9px;
+    box-shadow:0 2px 7px rgba(60,80,60,0.06), 0 1px 2px rgba(60,80,60,0.03);
+  }
+  .dash-bar-wrap { flex:1; display:flex; align-items:center; gap:8px; }
+  .dash-track { flex:1; height:5px; background:var(--border); border-radius:99px; overflow:hidden; }
+  .dash-fill { height:100%; border-radius:99px; }
+  .dash-count { font-size:13px; font-weight:700; min-width:38px; text-align:left; }
+
+  /* ── Bottom Months Bar ── */
+  .months-bar {
+    position:fixed;
+    bottom:0; left:0; right:0;
+    background:var(--surface);
+    border-top:2px solid var(--border2);
+    padding:12px 0 calc(14px + env(safe-area-inset-bottom));
+    z-index:200;
+    box-shadow:0 -4px 20px rgba(60,80,60,0.08);
+  }
+  .months-current {
+    text-align:center;
+    font-size:16px;
+    font-weight:800;
+    color:var(--accent);
+    margin-bottom:10px;
+  }
+  .months-scroll {
+    display:flex; gap:6px;
+    overflow-x:auto; scrollbar-width:none;
+    padding:0 16px;
+  }
+  .months-scroll::-webkit-scrollbar { display:none; }
+  .month-tab {
+    flex-shrink:0; padding:7px 16px; border-radius:99px;
+    font-size:13px; font-weight:600; font-family:'Tajawal',sans-serif;
+    border:1px solid var(--border2); background:var(--card);
+    color:var(--subtext); cursor:pointer; transition:all 0.15s ease;
+    white-space:nowrap;
+  }
+  .month-tab.active {
+    background:var(--accent); color:#fff;
+    border-color:var(--accent); font-weight:700;
+  }
+
+  /* ── Print ── */
+  #__printArea { display:none; }
+  @media print {
+    body * { visibility:hidden; }
+    #__printArea { display:block; }
+    #__printArea, #__printArea * { visibility:visible; }
+    #__printArea {
+      position:absolute; top:0; left:0; right:0;
+      background:#fff; color:#111;
+      font-family:'Tajawal',sans-serif;
+      direction:rtl; padding:8px 12px;
+    }
+    .ptitle    { font-size:22px; font-weight:700; color:#3a5a40; margin-bottom:2px; }
+    .psubtitle { font-size:12px; color:#999; font-weight:400; margin-bottom:6px; }
+    .psection-title {
+      font-size:13px; font-weight:700; color:#777;
+      margin-bottom:6px; padding-bottom:4px; border-bottom:1px solid #e0ddd8;
+    }
+    .summary-page { page-break-after:always; break-after:page; }
+    .summary-box { display:flex; flex-direction:column; border:1px solid #ddd; border-radius:8px; overflow:hidden; }
+    .srow { display:flex; align-items:center; gap:10px; padding:0 12px; height:10.5vh; border-bottom:1px solid #ede8e0; }
+    .srow:last-child { border-bottom:none; }
+    .sname { font-size:22px; font-weight:400; color:#111; width:95px; flex-shrink:0; }
+    .sbar-wrap { flex:1; }
+    .sbar-track { height:9px; background:#eee; border-radius:99px; overflow:hidden; }
+    .sbar-fill { height:100%; border-radius:99px; }
+    .scount { font-size:22px; font-weight:400; min-width:48px; text-align:left; flex-shrink:0; }
+    .month-pair { page-break-after:always; break-after:page; padding-top:6px; }
+    .month-pair:last-child { page-break-after:auto; break-after:auto; }
+    .pmonth { display:flex; flex-direction:column; border:2px solid #c8c0b0; border-radius:8px; overflow:hidden; margin-bottom:12px; }
+    .pmonth-hd { background:#f9f3e8; padding:5px 14px; font-size:18px; font-weight:600; color:#3a5a40; border-bottom:1px solid #ddd; flex-shrink:0; }
+    .prow { display:flex; align-items:center; padding:0 14px; height:5.35vh; border-bottom:1px solid #f0ece4; gap:8px; }
+    .prow:last-child { border-bottom:none; }
+    .pname   { flex:1; font-size:18px; font-weight:400; color:#111; }
+    .pnote   { font-size:10px; color:#bbb; flex:1; }
+    .pstatus { font-size:17px; font-weight:500; flex-shrink:0; }
+    .ppaid   { color:#1a8a44; }
+    .punpaid { color:#cc2222; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="header-title">قطة الصندوق</div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="exportPDF()">تصدير PDF</button>
+      <button class="icon-btn plain" onclick="toggleBackupMenu(event)">⋯</button>
+      <input type="file" id="restoreInput" accept=".json" style="display:none" onchange="restoreData(event)">
+    </div>
+  </div>
+  <div class="backup-menu" id="backupMenu">
+    <button onclick="backupData();closeBackupMenu()">⬇ تصدير البيانات (نسخة احتياطية)</button>
+    <button onclick="document.getElementById('restoreInput').click();closeBackupMenu()">⬆ استيراد البيانات</button>
+  </div>
+  <div class="top-tabs">
+    <button class="top-tab active" id="tabMonth" onclick="switchTab('month')">البيانات</button>
+    <button class="top-tab"        id="tabDash"  onclick="switchTab('dash')">الداشبورد</button>
+  </div>
+</div>
+
+<div id="peopleContainer"></div>
+<div class="dashboard" id="dashboardContainer"></div>
+
+<div class="months-bar" id="monthsBar">
+  <div class="months-scroll" id="monthsScroll"></div>
+</div>
+
+<script>
+const PEOPLE = ['الوالد','مسلم','فواز','ماجد','فيصل','عبدالمجيد','عبدالرحمن'];
+
+function generateMonths() {
+  const AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  const AR_KEYS   = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+  const toAr = n => String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+  const now   = new Date();
+  const end   = new Date(now.getFullYear(), now.getMonth() + 3, 1);
+  const start = new Date(2025, 0, 1);
+  const months = [];
+  let cur = new Date(start);
+  while (cur <= end) {
+    const y = cur.getFullYear(), m = cur.getMonth();
+    months.push({ key: AR_KEYS[m] + y, label: AR_MONTHS[m] + ' ' + toAr(y) });
+    cur = new Date(y, m + 1, 1);
+  }
+  return months;
+}
+const MONTHS = generateMonths();
+
+const PERSON_NOTES = {
+  aug2025:{'عبدالمجيد':'قسط تأمين'},
+  sep2025:{'عبدالمجيد':'قسط تأمين'},
+  nov2025:{'عبدالمجيد':'قسط تأمين'},
+  dec2025:{'عبدالمجيد':'قسط تأمين'},
+  jan2026:{'عبدالمجيد':'قسط تأمين'},
+};
+
+const DEFAULT_PAID = {
+  jan2025:{'الوالد':true,'مسلم':true,'فواز':true,'ماجد':true,'عبدالمجيد':true,'عبدالرحمن':true},
+  feb2025:{'الوالد':true,'مسلم':true,'فواز':true,'ماجد':true,'عبدالمجيد':true},
+  mar2025:{'الوالد':true,'مسلم':true,'ماجد':true,'عبدالمجيد':true,'عبدالرحمن':true},
+  apr2025:{'الوالد':true,'مسلم':true,'ماجد':true,'عبدالمجيد':true,'عبدالرحمن':true},
+  may2025:{'الوالد':true,'مسلم':true,'ماجد':true,'عبدالمجيد':true,'عبدالرحمن':true},
+  jun2025:{'الوالد':true,'مسلم':true,'ماجد':true,'عبدالمجيد':true,'عبدالرحمن':true},
+  jul2025:{'الوالد':true,'مسلم':true,'ماجد':true,'عبدالمجيد':true,'عبدالرحمن':true},
+  aug2025:{'الوالد':true,'مسلم':true,'ماجد':true,'عبدالمجيد':true,'عبدالرحمن':true},
+  sep2025:{'الوالد':true,'مسلم':true,'ماجد':true,'عبدالمجيد':true},
+  oct2025:{},
+  nov2025:{'الوالد':true,'مسلم':true,'ماجد':true,'عبدالمجيد':true,'عبدالرحمن':true},
+  dec2025:{'مسلم':true,'ماجد':true,'عبدالمجيد':true,'عبدالرحمن':true},
+  jan2026:{'مسلم':true,'ماجد':true,'عبدالمجيد':true,'عبدالرحمن':true},
+};
+
+const PERSON_COLORS = {
+  'الوالد':    {bg:'#eaeff0',text:'#3a5e6a',border:'#b8d0d8'},
+  'مسلم':      {bg:'#eaf0eb',text:'#3a6048',border:'#b8d0bc'},
+  'فواز':      {bg:'#f0eaeb',text:'#6a3a3a',border:'#d0b8b8'},
+  'ماجد':      {bg:'#eaebf0',text:'#3a4868',border:'#b8bcd8'},
+  'فيصل':      {bg:'#eef0ea',text:'#4a5e38',border:'#c4d0b4'},
+  'عبدالمجيد': {bg:'#eaf0ee',text:'#3a6058',border:'#b8d0c8'},
+  'عبدالرحمن': {bg:'#eeeaef',text:'#5a3e6a',border:'#ccc0d4'},
+};
+
+function loadState() {
+  try { const s = localStorage.getItem('qata_v4'); if (s) return JSON.parse(s); } catch(e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_PAID));
+}
+function saveState(s) { try { localStorage.setItem('qata_v4', JSON.stringify(s)); } catch(e) {} }
+
+function getCurrentMonthKey() {
+  const now = new Date();
+  const keys = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+  const key = keys[now.getMonth()] + now.getFullYear();
+  return MONTHS.find(m => m.key === key) ? key : MONTHS[MONTHS.length-1].key;
+}
+
+let state        = loadState();
+let currentMonth = getCurrentMonthKey();
+let currentTab   = 'month';
+
+function renderMonths() {
+  const c = document.getElementById('monthsScroll');
+  c.innerHTML = '';
+  MONTHS.forEach(m => {
+    const btn = document.createElement('button');
+    btn.className = 'month-tab' + (m.key === currentMonth ? ' active' : '');
+    btn.textContent = m.label;
+    btn.onclick = () => { currentMonth = m.key; renderMonths(); renderPeople(); };
+    c.appendChild(btn);
+  });
+  const active = c.querySelector('.active');
+  if (active) setTimeout(() => active.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'}), 40);
+}
+
+function renderPeople() {
+  const c = document.getElementById('peopleContainer');
+  c.innerHTML = '';
+  const ms = state[currentMonth] || {};
+  const notes = PERSON_NOTES[currentMonth] || {};
+  const paid   = PEOPLE.filter(p =>  ms[p]);
+  const unpaid = PEOPLE.filter(p => !ms[p]);
+
+  if (paid.length) {
+    const lbl = document.createElement('div');
+    lbl.className = 'section-label'; lbl.textContent = 'حوّلوا';
+    c.appendChild(lbl);
+    const grid = document.createElement('div');
+    grid.className = 'people-grid';
+    paid.forEach(p => grid.appendChild(createCard(p, true, notes[p] || '')));
+    c.appendChild(grid);
+  }
+  if (unpaid.length) {
+    const lbl = document.createElement('div');
+    lbl.className = 'section-label'; lbl.textContent = 'لم يحوّلوا بعد';
+    c.appendChild(lbl);
+    const grid = document.createElement('div');
+    grid.className = 'people-grid';
+    unpaid.forEach(p => grid.appendChild(createCard(p, false, notes[p] || '')));
+    c.appendChild(grid);
+  }
+}
+
+function createCard(name, isPaid, note) {
+  const card = document.createElement('div');
+  card.className = 'person-card' + (isPaid ? ' paid' : '');
+  const c = PERSON_COLORS[name] || {bg:'#f0f0ec',text:'#555',border:'#ddd'};
+  const pill = document.createElement('div');
+  pill.className = 'person-pill';
+  pill.style.cssText = `background:${isPaid?'#edf7f2':c.bg};color:${isPaid?'#1a8a44':c.text};border:1px solid ${isPaid?'#b8e2cc':c.border};`;
+  pill.textContent = name;
+  const info = document.createElement('div');
+  info.className = 'person-info';
+  if (note) {
+    const nt = document.createElement('div');
+    nt.className = 'person-note';
+    nt.textContent = '📌 ' + note;
+    info.appendChild(nt);
+  }
+  const badge = document.createElement('div');
+  badge.className = 'status-badge ' + (isPaid ? 'paid-icon' : 'unpaid-icon');
+  badge.textContent = isPaid ? '✓' : '—';
+  card.appendChild(pill); card.appendChild(info); card.appendChild(badge);
+  card.onclick = (e) => togglePerson(name, card, e);
+  return card;
+}
+
+function togglePerson(name, card, e) {
+  if (!state[currentMonth]) state[currentMonth] = {};
+  if (state[currentMonth][name]) delete state[currentMonth][name];
+  else state[currentMonth][name] = true;
+  saveState(state);
+  const rect = card.getBoundingClientRect();
+  const r = document.createElement('div');
+  r.className = 'ripple-effect';
+  r.style.left = (e.clientX - rect.left - 25) + 'px';
+  r.style.top  = (e.clientY - rect.top  - 25) + 'px';
+  card.appendChild(r);
+  setTimeout(() => r.remove(), 500);
+  setTimeout(() => renderPeople(), 150);
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('tabMonth').className = 'top-tab' + (tab==='month'?' active':'');
+  document.getElementById('tabDash').className  = 'top-tab' + (tab==='dash'?' active':'');
+  document.getElementById('peopleContainer').style.display = tab==='month' ? '' : 'none';
+  document.getElementById('monthsBar').style.display       = tab==='month' ? '' : 'none';
+  const dash = document.getElementById('dashboardContainer');
+  if (tab==='dash') { dash.classList.add('visible'); renderDashboard(); }
+  else dash.classList.remove('visible');
+}
+
+function renderDashboard() {
+  const dash = document.getElementById('dashboardContainer');
+  const currentKey = getCurrentMonthKey();
+  const startIdx = MONTHS.findIndex(m => m.key === 'jan2025');
+  let endIdx = MONTHS.findIndex(m => m.key === currentKey);
+  if (endIdx < 0) endIdx = MONTHS.length - 1;
+  const dashMonths = MONTHS.slice(startIdx, endIdx + 1);
+  const TOTAL = dashMonths.length;
+
+  const personPaid = {};
+  PEOPLE.forEach(p => { personPaid[p] = 0; });
+  dashMonths.forEach(m => {
+    const ms = state[m.key] || {};
+    PEOPLE.forEach(p => { if (ms[p]) personPaid[p]++; });
+  });
+
+  const activeCount = dashMonths.filter(m => {
+    const ms = state[m.key] || {};
+    return PEOPLE.some(p => ms[p]);
+  }).length;
+
+  dash.innerHTML = `
+    <div class="dash-title">من يناير ٢٠٢٥ إلى ${MONTHS[endIdx].label}</div>
+    <div class="dash-cards">
+      <div class="dash-stat">
+        <div class="dash-stat-num">${TOTAL}</div>
+        <div class="dash-stat-lbl">إجمالي الأشهر</div>
+      </div>
+      <div class="dash-stat">
+        <div class="dash-stat-num">${activeCount}</div>
+        <div class="dash-stat-lbl">شهر فيه أقساط</div>
+      </div>
+    </div>
+
+    <div class="dash-title" style="margin-top:4px">الأشهر اللي حوّل فيها كل شخص</div>
+    ${PEOPLE.map(p => {
+      const paid = personPaid[p];
+      const missed = TOTAL - paid;
+      const pct = Math.round(paid / TOTAL * 100);
+      const color = paid === TOTAL ? '#2a9d5c' : pct >= 70 ? '#b8973a' : '#d04040';
+      const dc = PERSON_COLORS[p] || {bg:'#f0f0ec',text:'#555',border:'#ddd'};
+      return `<div class="dash-row">
+        <div style="background:${dc.bg};color:${dc.text};border:1px solid ${dc.border};border-radius:9px;padding:7px 0;font-size:14px;font-weight:600;width:118px;text-align:center;flex-shrink:0;">${p}</div>
+        <div style="flex:1">
+          <div class="dash-bar-wrap">
+            <div class="dash-track"><div class="dash-fill" style="width:${pct}%;background:${color}"></div></div>
+            <div class="dash-count" style="color:${color}">${paid}/${TOTAL}</div>
+          </div>
+          <div style="font-size:10px;color:var(--muted);margin-top:4px;font-weight:600;">${missed===0?'ملتزم بالكامل ✓':'متأخر '+missed+' شهر'}</div>
+        </div>
+      </div>`;
+    }).join('')}
+  `;
+}
+
+function exportPDF() {
+  const labelMap = {};
+  MONTHS.forEach(m => labelMap[m.key] = m.label);
+  const endIdx = MONTHS.findIndex(m => m.key === currentMonth);
+  const exportList = MONTHS.slice(0, endIdx + 1).reverse();
+
+  const startIdx = MONTHS.findIndex(m => m.key === 'jan2025');
+  let deIdx = MONTHS.findIndex(m => m.key === getCurrentMonthKey());
+  if (deIdx < 0) deIdx = MONTHS.length - 1;
+  const dashMonths = MONTHS.slice(startIdx, deIdx + 1);
+  const TOTAL = dashMonths.length;
+
+  const personPaid = {};
+  PEOPLE.forEach(p => { personPaid[p] = 0; });
+  dashMonths.forEach(m => {
+    const ms = state[m.key] || {};
+    PEOPLE.forEach(p => { if (ms[p]) personPaid[p]++; });
+  });
+
+  const summaryRows = PEOPLE.map(p => {
+    const paid = personPaid[p];
+    const pct = Math.round(paid / TOTAL * 100);
+    const color = paid===TOTAL ? '#1a8a44' : pct>=70 ? '#8a6010' : '#cc2222';
+    return `<div class="srow">
+      <div class="sname">${p}</div>
+      <div class="sbar-wrap"><div class="sbar-track"><div class="sbar-fill" style="width:${pct}%;background:${color}"></div></div></div>
+      <div class="scount" style="color:${color}">${paid}/${TOTAL}</div>
+    </div>`;
+  }).join('');
+
+  let monthRows = '';
+  for (let i = 0; i < exportList.length; i += 2) {
+    monthRows += `<div class="month-pair">`;
+    for (let j = i; j < Math.min(i+2, exportList.length); j++) {
+      const m = exportList[j];
+      const ms = state[m.key] || {};
+      const notes = PERSON_NOTES[m.key] || {};
+      const paid = PEOPLE.filter(p => ms[p]);
+      const unpaid = PEOPLE.filter(p => !ms[p]);
+      monthRows += `<div class="pmonth"><div class="pmonth-hd">${labelMap[m.key]}</div>`;
+      [...paid,...unpaid].forEach(p => {
+        const isPaid = !!ms[p];
+        const note = notes[p] || '';
+        monthRows += `<div class="prow">
+          <div class="pname">${p}</div>
+          <div class="pnote">${note?'📌 '+note:''}</div>
+          <div class="pstatus ${isPaid?'ppaid':'punpaid'}">${isPaid?'✓ حوّل':'✗ لم يحوّل'}</div>
+        </div>`;
+      });
+      monthRows += `</div>`;
+    }
+    monthRows += `</div>`;
+  }
+
+  let pd = document.getElementById('__printArea');
+  if (!pd) { pd = document.createElement('div'); pd.id='__printArea'; document.body.appendChild(pd); }
+  pd.innerHTML = `
+    <div class="summary-page">
+      <div class="ptitle">قطة الصندوق</div>
+      <div class="psubtitle">تقرير التحويلات — حتى ${labelMap[currentMonth]}</div>
+      <div class="psection-title">ملخص الالتزام (${TOTAL} شهر)</div>
+      <div class="summary-box">${summaryRows}</div>
+    </div>
+    <div class="psection-title">تفصيل الأشهر</div>
+    ${monthRows}
+  `;
+  window.print();
+}
+
+// قائمة النسخ الاحتياطي
+function toggleBackupMenu(e) {
+  e.stopPropagation();
+  document.getElementById('backupMenu').classList.toggle('open');
+}
+function closeBackupMenu() {
+  document.getElementById('backupMenu').classList.remove('open');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.backup-menu') && !e.target.closest('.icon-btn.plain')) {
+    closeBackupMenu();
+  }
+});
+
+// نسخة احتياطية واستعادة
+function backupData() {
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const d = new Date();
+  a.href = url;
+  a.download = `qata-backup-${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+function restoreData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (typeof data !== 'object' || data === null) throw new Error();
+      state = data; saveState(state);
+      renderPeople();
+      if (currentTab === 'dash') renderDashboard();
+      alert('✓ تمت استعادة البيانات بنجاح');
+    } catch(err) { alert('✗ الملف غير صالح'); }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// Swipe لتغيير الشهر (في صفحة البيانات فقط)
+let tsX = 0, tsY = 0;
+document.addEventListener('touchstart', e => {
+  if (currentTab !== 'month') return;
+  if (e.target.closest('.months-scroll')) return;
+  tsX = e.touches[0].clientX;
+  tsY = e.touches[0].clientY;
+}, {passive:true});
+document.addEventListener('touchend', e => {
+  if (currentTab !== 'month') return;
+  if (e.target.closest('.months-scroll')) return;
+  const dx = e.changedTouches[0].clientX - tsX;
+  const dy = e.changedTouches[0].clientY - tsY;
+  if (Math.abs(dx) < 55 || Math.abs(dy) > Math.abs(dx) * 0.7) return;
+  const idx = MONTHS.findIndex(m => m.key === currentMonth);
+  // معكوس: سحب يسار = الشهر السابق، سحب يمين = الشهر التالي
+  if (dx < 0 && idx > 0) {
+    currentMonth = MONTHS[idx - 1].key;
+    renderMonths(); renderPeople();
+  } else if (dx > 0 && idx < MONTHS.length - 1) {
+    currentMonth = MONTHS[idx + 1].key;
+    renderMonths(); renderPeople();
+  }
+}, {passive:true});
+
+// تهيئة
+renderMonths();
+renderPeople();
+setTimeout(() => {
+  const a = document.querySelector('.month-tab.active');
+  if (a) a.scrollIntoView({behavior:'instant',inline:'center',block:'nearest'});
+}, 60);
+</script>
+</body>
+</html>
